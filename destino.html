@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio — Área privada</title>
+
+  <!-- Auth0 SPA SDK -->
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.1/auth0-spa-js.production.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f12;
+      --surface:   #14171c;
+      --surface-2: #1a1e25;
+      --border:    #242830;
+      --accent:    #c8f04d;
+      --accent-dk: #a8cc30;
+      --text:      #e8eaf0;
+      --muted:     #6b7280;
+      --radius:    14px;
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body:    'DM Sans', system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      padding: 2rem 1.5rem;
+
+      background-image:
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(200,240,77,.05) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+    }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .nav__brand {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .nav__brand .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: .45rem .85rem;
+      border-radius: 7px;
+      font-family: var(--font-body);
+      font-size: .8rem;
+      cursor: pointer;
+      transition: color .15s ease, border-color .15s ease;
+    }
+
+    .btn-logout:hover {
+      color: #f87171;
+      border-color: rgba(248,113,113,.4);
+    }
+
+    /* ── Hero card ── */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp .4s ease forwards .15s;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero__avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface-2);
+    }
+
+    .hero__avatar-placeholder {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--surface-2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .hero__info { flex: 1; min-width: 0; }
+
+    .hero__greeting {
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .hero__name {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      line-height: 1.2;
+      margin-top: .2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero__email {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: .2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Info panel ── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp .4s ease forwards .3s;
+    }
+
+    .panel__header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel__title {
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .badge {
+      font-size: .7rem;
+      background: rgba(200,240,77,.12);
+      color: var(--accent);
+      border: 1px solid rgba(200,240,77,.2);
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .panel__body { padding: 0; }
+
+    .data-row {
+      display: flex;
+      padding: .9rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+
+    .data-row:last-child { border-bottom: none; }
+
+    .data-row__label {
+      font-size: .8rem;
+      color: var(--muted);
+      width: 100px;
+      flex-shrink: 0;
+      padding-top: .05rem;
+    }
+
+    .data-row__value {
+      font-size: .85rem;
+      color: var(--text);
+      word-break: break-all;
+      font-weight: 300;
+    }
+
+    .data-row__value code {
+      font-family: 'Courier New', monospace;
+      font-size: .78rem;
+      background: var(--surface-2);
+      padding: .15rem .35rem;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    /* ── Loading skeleton ── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 4px;
+      height: .9rem;
+      display: inline-block;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page" id="page" style="display:none">
+
+    <!-- Navbar -->
+    <nav>
+      <div class="nav__brand">
+        <span class="dot"></span>
+        Mi aplicación
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Cerrar sesión
+      </button>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div id="avatarContainer"></div>
+      <div class="hero__info">
+        <div class="hero__greeting">Sesión activa</div>
+        <div class="hero__name" id="userName"><span class="skeleton" style="width:160px"></span></div>
+        <div class="hero__email" id="userEmail"><span class="skeleton" style="width:200px"></span></div>
+      </div>
+    </div>
+
+    <!-- Panel de datos -->
+    <div class="panel">
+      <div class="panel__header">
+        <span class="panel__title">Datos de sesión</span>
+        <span class="badge">Auth0</span>
+      </div>
+      <div class="panel__body">
+        <div class="data-row">
+          <span class="data-row__label">Sub (ID)</span>
+          <span class="data-row__value" id="userSub">—</span>
+        </div>
+        <div class="data-row">
+          <span class="data-row__label">Email</span>
+          <span class="data-row__value" id="userEmailDetail">—</span>
+        </div>
+        <div class="data-row">
+          <span class="data-row__label">Verificado</span>
+          <span class="data-row__value" id="userVerified">—</span>
+        </div>
+        <div class="data-row">
+          <span class="data-row__label">Proveedor</span>
+          <span class="data-row__value" id="userProvider">—</span>
+        </div>
+        <div class="data-row">
+          <span class="data-row__label">Actualizado</span>
+          <span class="data-row__value" id="userUpdated">—</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Módulo de autenticación -->
+  <script src="auth.config.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    (async () => {
+      try {
+        await Auth.init(AUTH_CONFIG);
+
+        // requireAuth redirige al login si no hay sesión activa.
+        const user = await Auth.requireAuth();
+        if (!user) return; // la redirección ya ocurrió
+
+        renderUser(user);
+        document.getElementById('page').style.display = 'flex';
+
+      } catch (err) {
+        console.error('[destino]', err);
+      }
+    })();
+
+    function renderUser(user) {
+      // Avatar
+      const avatarContainer = document.getElementById('avatarContainer');
+      if (user.picture) {
+        avatarContainer.innerHTML = `<img class="hero__avatar" src="${user.picture}" alt="Avatar" />`;
+      } else {
+        const initial = (user.name || user.email || '?')[0].toUpperCase();
+        avatarContainer.innerHTML = `<div class="hero__avatar-placeholder">${initial}</div>`;
+      }
+
+      // Hero
+      document.getElementById('userName').textContent  = user.name  || '—';
+      document.getElementById('userEmail').textContent = user.email || '—';
+
+      // Panel
+      document.getElementById('userSub').innerHTML       = `<code>${user.sub || '—'}</code>`;
+      document.getElementById('userEmailDetail').textContent = user.email || '—';
+      document.getElementById('userVerified').textContent    = user.email_verified ? '✓ Sí' : '✗ No';
+
+      // Proveedor: el "sub" tiene el formato "google-oauth2|123..." o "auth0|123..."
+      const provider = (user.sub || '').split('|')[0] || '—';
+      document.getElementById('userProvider').textContent = provider;
+
+      // Fecha de actualización
+      if (user.updated_at) {
+        const date = new Date(user.updated_at).toLocaleString('es-MX', {
+          dateStyle: 'medium', timeStyle: 'short'
+        });
+        document.getElementById('userUpdated').textContent = date;
+      }
+    }
+
+    async function handleLogout() {
+      await Auth.logout();
+    }
+  </script>
+
+</body>
+</html>
